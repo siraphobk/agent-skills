@@ -30,7 +30,9 @@ own terms.>
 2. Run `<command>`.
 3. Stop for your approval before <outward action>.
 
-**Done when:** <observable condition>
+(When the requested work is already complete, write: None. All requested work is complete.)
+
+**Done when:** <observable condition. For complete work, the conditions that are already true.>
 
 **Out of scope**
 - <item>

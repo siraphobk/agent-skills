@@ -29,6 +29,9 @@ The user confirms or corrects it. No plan, edit, or execution starts until the u
      failure this skill exists to prevent.
    - Write each step as a concrete action: the file, the command, the check, or the approval
      point. A reader must be able to see a wrong step.
+   - When the requested work is already complete, write "None. All requested work is complete."
+     under Steps I will take. Put the open follow-ups in Gaps. Every step must be real pending
+     work.
 
 3. **Check coverage.** Test the draft against each aspect below. An aspect with no answer becomes
    a question in Gaps. Skip an aspect that does not apply to the task.
@@ -60,6 +63,7 @@ The user confirms or corrects it. No plan, edit, or execution starts until the u
 7. **Continue after approval.** If the user asked for a task before the read-back, do that task
    now, inside the approved read-back. If there was no task, recommend `write-plan` to save the
    result, or `execute-plan` when a plan file already exists. Recommend only. Do not invoke.
+   If the work was already complete, approval ends the skill.
 
 ## Constraints
 
