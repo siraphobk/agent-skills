@@ -16,7 +16,7 @@ Run `./install.sh --list` for the descriptions. The short version:
 |---|---|
 | Plan and ship a change | `analyze-issue` → `write-plan` → `execute-plan` → `github-pr-create` |
 | GitHub | `github-issue-pickup`, `github-issue-write`, `github-pr-review`, `split-stack-pr` |
-| Think before building | `research-solutions`, `grill-me` |
+| Think before building | `research-solutions`, `grill-me`, `read-back` |
 | When something is broken | `diagnose`, `run-and-report-tests` |
 | Across sessions | `where-am-i`, `write-handoff`, `self-improve`, `write-skill` |
 
