@@ -8,8 +8,8 @@ description: >
   source of truth, runs the per-language pre-done checks from CLAUDE.md, and flips progress markers
   so long tasks survive a context reset. Records what shipped — files, gate results, deviations,
   follow-ups — to .agents/scratch/deliverables/ as each phase lands, which github-pr-create uses for
-  the PR body. Stops at commit/push boundaries and halts on blocking Open questions instead of
-  guessing. Use when the user says "execute the plan", "run the plan", "implement the plan", "run
+  the PR body. Stops at commit/push boundaries, and refuses a draft plan or a plan with open
+  questions. Use when the user says "execute the plan", "run the plan", "implement the plan", "run
   the epic", "start on the plan", "continue the plan", "resume the plan", or points at a
   file/directory under .agents/scratch/plans/ and asks to implement it. NOT for planning (use
   write-plan) or for ad-hoc edits with no plan.
@@ -30,7 +30,8 @@ design from chat. Do not re-investigate settled decisions. A plan target has one
    user named none, list `<repo-root>/.agents/scratch/plans/`, both `*.md` files and subdirectories.
    If more than one candidate exists, ask which one. A directory, or any target that contains
    `00-epic.md`, is an **epic**. A lone `*.md` file is a **single plan**. Read the relevant files in
-   full before you act.
+   full before you act. When the user names one sub-plan, read its `00-epic.md` first. Run only that
+   sub-plan, and obey the epic's sequencing.
 
 2. **Epic loop (epic targets only).** Open `00-epic.md`. Read its **Sub-plans** index and its
    **Sequencing & dependencies** section.
@@ -46,12 +47,17 @@ design from chat. Do not re-investigate settled decisions. A plan target has one
      the epic-level deliverable sections (step 8). Then stop.
 
 3. **Identify the start phase (single plans).** Check the Phased rollout for existing progress
-   markers (see step 5). Identify the first `[ ]` phase. Execute it without requesting approval.
+   markers (see step 6). Identify the first `[ ]` phase. Execute it without requesting approval.
 
-4. **Report blockers first.** If the plan's Open questions section has items tagged `(blocking)`,
-   ask them before you touch code. You note the `(non-blocking)` items and settle them during the
-   run. For untagged questions in older plans, treat anything that would change the work as
-   blocking. Do not guess past a blocker.
+4. **Check that the plan is ready.** Do this before you touch code. For an epic, `Status` and `Base`
+   are in `00-epic.md`. An older plan can lack these lines. Skip the check for a missing line.
+   - **Status:** when it is `draft`, stop. Ask the user to approve the plan through `write-plan`.
+   - **Open questions:** when the plan lists any, stop. Send it back to `write-plan`, which settles
+     them with the user. Do not answer them yourself.
+   - **Base:** run `git diff --stat <base sha> -- <paths in Files and in K items>`. Changes from
+     completed phases or sub-plans, and changes that `Base` lists, are expected. For any other
+     change, check each `K` item that cites the file. Continue if they all hold. Otherwise stop
+     and report the items that no longer hold.
 
 5. **Execute one phase at a time.** Do the following for the current phase only:
    - Make the edits the phase describes, in the files its **Files** field lists. Follow `CLAUDE.md`
@@ -60,6 +66,10 @@ design from chat. Do not re-investigate settled decisions. A plan target has one
    - **Obey the phase's boundary.** Do not touch a file outside the phase's **Files** list. Do not
      touch a file named in its **Don't touch** field. If you cannot do the work inside that
      boundary, stop and report it. That is a plan mismatch, not a judgment call.
+   - **Obey the plan's items.** Rely on `K` items, and follow `D` items without reopening them. Run
+     each `U` check at the step that names it. Then take the action for that result. Record the
+     result in the deliverable. Apply the `Watch` field. When a `Stop if` condition occurs, stop and
+     report it.
    - Run that phase's relevant pre-done checks from `CLAUDE.md`, which are the build and the test
      for the affected language.
    - **Obey the Gate.** Run the Gate's command. Compare the output against the expected result the
@@ -85,8 +95,7 @@ design from chat. Do not re-investigate settled decisions. A plan target has one
    the work done on an unrun check or a failing check.
 
 8. **Complete the deliverable.** Fill its **Summary**, **Acceptance criteria** and **Verification
-   output** sections from the run that just completed. Close **Not done / follow-ups** with any
-   non-blocking open question that is still unanswered. Report the deliverable path. For an epic, do
+   output** sections from the run that just completed. Report the deliverable path. For an epic, do
    this one time per sub-plan, for that sub-plan's sections. Fill the epic-level Summary and Global
    verification after the last sub-plan.
 
@@ -111,8 +120,9 @@ the earlier phases is exactly what a context reset would have lost.
 ### The plan controls the scope and the pace
 
 - **The plan governs scope.** Reality can differ from the plan, because a file moved or an
-  assumption was wrong. Stop and report the mismatch. Do not improvise a redesign. Small course
-  corrections inside a phase are fine. Structural changes go back to write-plan.
+  assumption was wrong. Stop and report the mismatch. Do not improvise a redesign. A small
+  correction inside a phase is fine when it needs no new decision, such as a line that moved. A new
+  decision belongs to the user. Structural changes go back to write-plan.
 - **One phase per gate.** Complete each phase, pass its gate, and record it before the next phase.
   Run ready sub-plans in dependency order. Continue automatically unless a blocker or manual gate
   needs user input.
@@ -125,8 +135,8 @@ the earlier phases is exactly what a context reset would have lost.
 
 - **Do not duplicate CLAUDE.md.** This skill owns the loop: locate, sub-plan, phase, gate, verify,
   resume. It does not own coding style, test policy, or commit rules. Those live in CLAUDE.md.
-- **The plan's vocabulary never reaches the code.** Finding IDs (`F-01`), phase numbers, and
-  acceptance-criterion numbers are scaffolding for *this* run. They get stripped once the work
+- **The plan's vocabulary never reaches the code.** Finding IDs (`F-01`), item IDs (`K-1`, `D-1`,
+  `U-1`, `AC-1`), and phase numbers are scaffolding for *this* run. They get stripped once the work
   lands. A comment that cites them goes stale the moment the plan file is deleted. Write the reason
   itself instead. Do not write `// F-03: the sniff window is 3072 bytes`. Write `// detection only
   reads the first 3072 bytes`. Issue references (`#4314`) are fine where the repo already uses them,

@@ -37,6 +37,7 @@ Appended per phase, at gate-pass (step 6).
 ### [x] Phase 1 — <name>
 Files: `path/a_test.go` (new)
 Gate: `<command>` → <what actually happened>
+Unverified: U-1 true | false → <action taken> (omit when the phase has no U check)
 
 ## Deviations from the plan
 
@@ -45,7 +46,7 @@ line range that shifted. One line each, appended when it happens. "None." if the
 
 ## Not done / follow-ups
 
-Non-blocking open questions left open, work punted mid-run, non-goals that came up anyway.
+Work punted mid-run, and non-goals that came up anyway.
 
 ## Verification output
 
